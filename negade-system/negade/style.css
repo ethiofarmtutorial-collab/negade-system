@@ -1,0 +1,9 @@
+:root{--bg:#f3f6f4;--card:#fff;--ink:#14231d;--line:#cbd8d1;--main:#0d5c46;--gold:#f2b705;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans Ethiopic","Nyala",sans-serif}
+header{background:var(--main);color:#fff;padding:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-bottom:6px solid var(--gold)}h1{margin:0;font-size:1.4rem}
+nav{display:flex;overflow-x:auto;gap:6px;padding:10px}button,input,select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+button{cursor:pointer;white-space:nowrap}button.on{background:var(--main);color:#fff}
+main{max-width:1000px;margin:auto;padding:10px}form,.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+form,.box{background:var(--card);padding:12px;border:1px solid var(--line);border-radius:8px;margin-bottom:12px}
+form label{display:grid;gap:3px}.box b{display:block;font-size:1.3rem}.bad{color:var(--bad)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--card)}td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;white-space:nowrap}

@@ -1,0 +1,27 @@
+<!doctype html><html lang="am"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>የነጋዴ መዝገብ</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<header><h1>የነጋዴ መዝገብ</h1><p id="today"></p></header>
+<main>
+<section id="result"></section>
+<section><h2>ምክር፦ ምን ማድረግ አለብዎት?</h2><ul id="advice"></ul></section>
+<section><h2>አዲስ መዝገብ</h2><form id="form">
+<label>አይነት<select name="kind">
+<option value="sale_cash">ሽያጭ በካሽ</option><option value="sale_credit">ሽያጭ በብድር</option>
+<option value="buy_cash">ግዢ በካሽ</option><option value="buy_credit">ግዢ በብድር</option>
+<option value="rent">የሱቅ/መጋዘን ኪራይ</option><option value="salary">የሰራተኛ ደሞዝ</option>
+<option value="other">ሌላ ወጪ</option><option value="sample">ሳምፕል የወጣ እቃ</option></select></label>
+<label>ቀን<input type="date" name="date" required></label>
+<label class="goods">የእቃው ስም<input name="item" list="items"></label><datalist id="items"></datalist>
+<label class="goods">ብዛት<input type="number" name="qty" min="0.01" step="any"></label>
+<label class="money"><span id="priceLabel"></span><input type="number" name="price" min="0.01" step="any"></label>
+<label class="who">ስም<input name="name"></label>
+<label class="who">ስልክ ቁጥር<input type="tel" name="phone"></label>
+<button>መዝግብ</button><p id="msg" role="status"></p></form></section>
+<section><h2>ሪፖርት</h2>
+<div id="tabs"><button data-p="day">በቀን</button><button data-p="month">በወር</button><button data-p="year">በዓመት</button></div>
+<div class="scroll"><table id="summary"></table></div>
+<h3>ሽያጭና ትርፍ በእቃ</h3><div class="scroll"><table id="byItem"></table></div></section>
+<section><h2>ሳይሸጥ የተቀመጠ እቃ (stock)</h2><div class="scroll"><table id="stock"></table></div></section>
+<section><h2>ሁሉም መዝገቦች</h2><div class="scroll"><table id="records"></table></div></section>
+</main><script src="app.js"></script></body></html>

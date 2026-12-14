@@ -1,0 +1,60 @@
+<!doctype html><html lang="am"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>የነጋዴ መዝገብ</title>
+<style>
+:root{color-scheme:light;--bg:#f3f6f4;--card:#fff;--ink:#14332b;--line:#c5d4cd;--main:#0f6b52;--gold:#e8b23a;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e1c18;--card:#162a24;--ink:#e3efe9;--line:#31493f;--main:#2f9c7b;--bad:#ff8a80}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans Ethiopic",system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:16px}h1{border-bottom:4px solid var(--gold)}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin:12px 0;overflow-x:auto}
+input,select,button{font:inherit;padding:8px;margin:4px 2px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+button{background:var(--main);color:#fff;cursor:pointer}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left;white-space:nowrap}
+.bad{color:var(--bad)}[hidden]{display:none}
+</style></head><body><main><h1>የነጋዴ መዝገብ</h1>
+<section id="auth"><form id="login"><input name="name" placeholder="የተጠቃሚ ስም" required><input name="password" type="password" placeholder="የይለፍ ቃል (8+)" minlength="8" required>
+<button value="login">ግባ</button><button value="register">አዲስ መለያ</button></form></section>
+<div id="app" hidden>
+<button id="out">ውጣ</button>
+<section><h2>አዲስ መዝገብ</h2><form id="tx">
+<select name="kind"></select><input name="date" type="date" required>
+<input name="item" placeholder="የእቃው ስም"><input name="qty" type="number" step="any" min="0.01" placeholder="ብዛት">
+<input name="price" type="number" step="any" min="0" placeholder="የአንዱ ዋጋ (ብር)">
+<input name="person" placeholder="የሰው ስም"><input name="phone" type="tel" placeholder="ስልክ"><button>መዝግብ</button></form></section>
+<section id="sum"></section>
+<section><h2>ምን ማድረግ አለብዎት?</h2><ul id="tips"></ul></section>
+<section><h2>ሽያጭ፣ ትርፍ እና ኪሳራ</h2><select id="per"><option value="day">በቀን</option><option value="month">በወር</option><option value="year">በዓመት</option></select><div id="rep"></div></section>
+<section><h2>ያልተሸጠ ክምችት</h2><div id="stock"></div></section>
+<section><h2>ሁሉም መዝገቦች</h2><div id="rows"></div></section>
+</div><p id="msg" class="bad" role="alert"></p></main>
+<script>
+const $=s=>document.querySelector(s);
+const K={cash_sale:'በካሽ የተሸጠ',credit_sale:'በብድር የተሸጠ',cash_buy:'በካሽ የተገዛ',credit_buy:'በብድር የተገዛ',sample:'ሳምፕል የወጣ',rent:'የሱቅ/መጋዘን ክራይ',salary:'የሰራተኛ ደሞዝ',other:'ሌላ ወጪ'};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const birr=n=>n.toLocaleString('en',{maximumFractionDigits:2})+' ብር';
+const table=(h,r)=>r.length?'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+r.map(a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>':'<p>ገና መረጃ የለም። ከላይ ይመዝግቡ።</p>';
+let D;
+const f=$('#tx');
+f.kind.innerHTML=Object.entries(K).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+f.date.value=new Date().toLocaleDateString('en-CA');
+function fields(){const k=f.kind.value,exp=['rent','salary','other'].includes(k);
+ for(const [n,show] of [['item',!exp],['qty',!exp],['price',k!='sample'],['person',k!='rent'],['phone',k=='sample'||k.startsWith('credit')]]){f[n].hidden=!show;f[n].required=show&&['item','qty','price'].includes(n)}
+ f.price.placeholder=exp?'መጠን (ብር)':'የአንዱ ዋጋ (ብር)'}
+f.kind.onchange=fields;fields();
+async function api(url,body){$('#msg').textContent='';
+ const r=await fetch(url,body&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const j=await r.json();if(!r.ok){$('#msg').textContent=j.error;alert(j.error);throw j}return j}
+async function load(){const r=await fetch('/api/data');const ok=r.ok;$('#app').hidden=!ok;$('#auth').hidden=ok;if(!ok)return;D=await r.json();
+ const t=D.totals;$('#sum').innerHTML=`<b>ጠቅላላ ሽያጭ:</b> ${birr(t.sales)}<br><b>ክምችት:</b> ${birr(t.stock)}<br><b>የሚሰበሰብ ዱቤ:</b> ${birr(t.due)}<br><b>የሚከፈል ዕዳ:</b> ${birr(t.owe)}`;
+ $('#tips').innerHTML=(D.tips.length?D.tips:['አሁን አስቸኳይ ችግር አልታየም።']).map(x=>'<li>'+esc(x)+'</li>').join('');
+ $('#stock').innerHTML=table(['እቃ','ብዛት','በብር'],D.stock.map(s=>[esc(s.item),s.qty,birr(s.value)]));
+ $('#rows').innerHTML=table(['ቀን','አይነት','እቃ','ብዛት','በብር','ሰው / ስልክ',''],D.rows.map(x=>[x.ec,K[x.kind],esc(x.item),x.item?x.qty:'',birr(x.total),esc(x.person+' '+x.phone),
+  (x.kind.startsWith('credit')&&!x.paid?`<button onclick="act('paid',${x.id})">ተከፍሏል</button>`:'')+`<button onclick="act('delete',${x.id})">ሰርዝ</button>`]));
+ show()}
+function show(){$('#rep').innerHTML=D.periods[$('#per').value].map(p=>{const n=p.net;
+ return `<h3>${p.label}</h3><p>ሽያጭ ${birr(p.sales)} | ወጪ ${birr(p.expense)}<br><b class="${n<0?'bad':''}">${n<0?'ኪሳራ':'የተጣራ ትርፍ'}: ${birr(Math.abs(n))}</b>${n<0?'<br>ወጪ ይቀንሱ፣ ዋጋዎን ይፈትሹ።':''}</p>`+table(['እቃ','ብዛት','ሽያጭ','ትርፍ'],Object.entries(p.items).map(([i,v])=>[esc(i),v.qty,birr(v.sales),birr(v.profit)]))}).join('')||'<p>ገና ሪፖርት የለም።</p>'}
+$('#per').onchange=show;
+async function act(a,id){if(a=='delete'&&!confirm('ይሰረዝ?'))return;await api('/api/'+a,{id});load()}
+$('#login').onsubmit=async e=>{e.preventDefault();await api('/api/'+e.submitter.value,Object.fromEntries(new FormData(e.target)));e.target.reset();load()};
+f.onsubmit=async e=>{e.preventDefault();await api('/api/tx',Object.fromEntries(new FormData(f)));f.item.value=f.qty.value=f.price.value=f.person.value=f.phone.value='';load()};
+$('#out').onclick=async()=>{await api('/api/logout',{});load()};
+load();
+</script></body></html>
